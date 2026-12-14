@@ -1,0 +1,53 @@
+/* Dusk, independent of the warm illumination on the building surfaces. */
+.modelStage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 52% 49%,#3e4a5b 0%,#242d3c 53%,#111a28 100%);opacity:var(--night,0);pointer-events:none}
+.modelStage.dusk .stageHint{background:#1017259e;color:#eceae4}
+.modelStage.dusk .stageTools .circle{color:#faf9f6;background:#141d2bbc;border:1px solid #ffffff4a}
+.modelStage.dusk .stageTools .circle:hover{color:#211e1a;background:#fcf7ed}
+.modelStage.dusk .stageModes{background:#172131de;border-color:#ffffff42;color:#faf9f6}
+.modelStage.dusk .stageModes .selected{background:#fcf3e0;color:#32271d}
+.modelStage.dusk .stageModes button:not(.selected):hover{background:#ffffff21}
+.modelStage.dusk .cameraPin{border-color:#ffe4bb;color:#ffe4bb;background:#111822de}
+.sunGroup input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#7d8195,#dabe8f 20%,#e5d7b5 47%,#d6a874 68%,#8a7063 76%,#273550 84%,#131e35)}
+.inspector .suntimes{display:flex;justify-content:space-between}
+.inspector .suntimes button{position:static;transform:none;font-size:13px;font-variant-numeric:tabular-nums}
+.inspector .suntimes .current{color:#372315;text-decoration:underline;text-underline-offset:3px}
+.lightingRow,.lightingRow>div,.lightingRow>span{display:flex;align-items:center}
+.lightingRow{grid-column:1/-1;justify-content:space-between;gap:5px;margin-top:14px;font-size:14px}
+.lightingRow>span:before{content:"";width:8px;height:8px;border-radius:50%;margin-right:9px;border:1px solid #949292}
+.lightingRow>span.lit:before{background:#f3be69;border-color:#c08535;box-shadow:0 0 8px #efb36599}
+.lightingRow>div{background:#ebe9e3;padding:2px}
+.lightingRow button{font-size:14px;padding:5px clamp(7px,.7vw,16px)}
+.lightingRow [aria-pressed=true]{background:#32312a;color:white}
+@media(max-width:930px){.lightingRow{font-size:13px}.lightingRow button{padding:5px 7px}.lightingRow>span:before{margin-right:5px}}
+@media(max-width:760px){
+ .mgroups{grid-template-columns:1fr 1.24fr;column-gap:16px}
+ .modelRange.sunGroup,.modelRange:not(.sunGroup){grid-column:1/-1;margin-top:12px}
+ .modelRange:not(.sunGroup){grid-template-columns:auto minmax(45px,1fr) auto;gap:13px}
+ .modelRange:not(.sunGroup) output{grid-column:3}
+ .modelRange:not(.sunGroup) input{grid-column:2;grid-row:1}
+ .inspector:has(.doorEntry,.shotlist) .mgroups{display:grid;margin-bottom:16px}
+ .inspector:has(.doorEntry,.shotlist) .mgroups>:is(.layerSwitch,.modelRange:not(.sunGroup)){display:none}
+ .inspector:has(.doorEntry,.shotlist) .sunGroup{margin-top:0}
+ .lightingRow{margin-top:8px;font-size:14px}
+ .lightingRow button{padding:6px 13px}
+ .modelRange.sunGroup{row-gap:0}
+}
+@media(max-height:650px) and (orientation:landscape){.lightingRow>span:before{display:none}.lightingRow button{padding:5px}.inspector:has(.shotlist,.doorEntry) .mgroups{display:block}}
+.enRoute{overflow:hidden}
+.traveling .stageModes,.traveling .stageHint,.traveling .stageTools,.traveling #markers,.traveling .cameraPin{opacity:0;pointer-events:none;transition:opacity .23s}
+.board.traveling{overflow:hidden}
+.board.traveling .cameraPin.destination{animation:locator .56s both}
+@keyframes locator{0%{opacity:1;box-shadow:0 0 0 0 #b48851ac}65%{opacity:.88;box-shadow:0 0 0 14px #b4885140}100%{opacity:0;box-shadow:0 0 0 20px #b4885100}}
+.passage{position:fixed;inset:0;z-index:1010;display:grid;align-items:end;justify-content:center;touch-action:none;background:linear-gradient(transparent 70%,#14151342)}
+.entryBar{margin-bottom:max(4vh,env(safe-area-inset-bottom));display:flex;align-items:center;gap:24px;max-width:92vw;background:#1a1b1bd9;backdrop-filter:blur(18px);color:#fff;position:relative;padding:0 18px;letter-spacing:.045em;font-size:15px}
+.entryBar[hidden]{display:none}
+.entryBar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entryBar button{font-size:14px;padding:0 0 0 18px;border-left:1px solid #ffffff55;margin:12px 0;color:#fce3be}
+.entryBar i{position:absolute;bottom:0;left:0;height:2px;width:100%;transform-origin:left;transform:scaleX(var(--progress,0));background:#efd2a8}
+@keyframes enterFade{from{opacity:0}to{opacity:1}}
+@keyframes enterPhoto{from{scale:.94}to{scale:1}}
+#light.arrival[open]{animation:enterFade .43s ease-in-out both}
+#light.arrival[open]::backdrop{background:transparent;backdrop-filter:none}
+#light.arrival .zoomstage img{animation:enterPhoto .69s cubic-bezier(.16,.44,.27,1) both}
+#light.arrival :is(.viewer-bar,.viewer-foot){animation:enterFade .3s .29s both}
+@media(prefers-reduced-motion:reduce){#light.arrival,#light.arrival *{animation:none!important}}

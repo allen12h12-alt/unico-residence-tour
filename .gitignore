@@ -1,0 +1,9 @@
+_site/
+__pycache__/
+*.pdf
+*.dwg
+*.skp
+*.skb
+*.env
+.DS_Store
+Thumbs.db
