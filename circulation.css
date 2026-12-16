@@ -1,0 +1,104 @@
+/* Keep the drawing, its path and all interactive pins on one coordinate plane. */
+.circulation{--route:#865634;--regular:#4e584e;--rail:clamp(18px,2.35vw,48px);margin-top:clamp(14px,2.2vh,28px)}
+.cir-types{display:flex;gap:clamp(20px,3.3vw,76px);border-bottom:1px solid var(--hair)}
+.cir-types button{min-height:46px;font-size:15px;letter-spacing:.05em;color:var(--shade);border-bottom:2px solid transparent}
+.cir-types button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.cir-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,23vw,414px);gap:var(--rail);margin-top:clamp(16px,2.5vh,34px)}
+.cir-stage,.cir-aside,.cir-spot,.cir-reading{min-width:0}
+.cir-board{display:grid;justify-items:center;background:#fff;border:1px solid var(--hair);padding:1.1%}
+.cir-viewport{width:100%;max-width:max(600px,calc((100svh - var(--header) - 310px)*1.60446));position:relative;aspect-ratio:2588/1613;overflow:hidden;isolation:isolate}
+.cir-canvas{position:absolute;aspect-ratio:2588/1613}
+.cir-canvas img,.cir-canvas svg.cir-trace{position:absolute;inset:0;width:100%;height:100%}
+.cir-canvas img{opacity:.72}
+.cir-trace{stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cir-border{stroke:#fff;stroke-width:19}
+.cir-guide{stroke:var(--regular);stroke-width:9;stroke-dasharray:15 17}
+.cir-done{stroke:var(--route);stroke-width:11}
+.cir-walker,.cir-pins button{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.cir-walker{width:14px;height:14px;background:var(--route);border:2px solid white;box-shadow:0 0 0 5px #a5784a40;pointer-events:none}
+.cir-pins button{height:30px;width:30px;background:#fff;color:var(--regular);border:1px solid currentColor;box-shadow:0 2px 6px #0002;font:normal 14px/1 Arial,sans-serif}
+.cir-pins button:before{position:absolute;inset:-6px;content:"";border-radius:50%}
+.cir-pins button[aria-pressed=true]{color:#fff;background:var(--route);border:2px solid white;box-shadow:0 0 0 5px #906a4038;z-index:1}
+.cir-controls{display:flex;align-items:center;gap:10px;margin:10px 0}
+.cir-controls button{height:42px;min-width:42px;gap:6px;font-size:14px}
+.cir-controls .cir-play{min-width:88px;border-radius:2px;background:var(--ink);color:#fff}
+.cir-controls button svg{width:18px;height:18px}
+.cir-controls input{flex:1;min-width:30px;width:0;height:42px;margin:0;cursor:pointer;accent-color:var(--regular)}
+.cir-controls .cir-zoom{min-width:96px;justify-content:flex-end}
+.cir-stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cir-stops button{justify-content:flex-start;gap:10px;font-size:14px;min-height:45px;border-top:1px solid var(--hair);color:var(--shade)}
+.cir-stops small,.cir-reading h3 small{color:var(--route);font:normal 12px/1.4 Arial,sans-serif;letter-spacing:.08em}
+.cir-stops button[aria-pressed=true]{border-color:var(--route);color:var(--route)}
+.cir-aside{display:flex;flex-direction:column;gap:clamp(16px,2.8vh,32px)}
+.cir-aside h3{font-size:clamp(20px,1.45vw,28px);letter-spacing:.055em;line-height:1.45}
+.cir-aside p{font-size:clamp(14px,1vw,17px);line-height:1.85;color:var(--shade);margin-top:9px}
+.cir-picture{width:100%;position:relative;aspect-ratio:16/9;display:block;overflow:hidden;background:#e9e6e0}
+.cir-picture img{width:100%;height:100%;object-fit:cover}
+.cir-picture svg{width:30px;height:30px;padding:6px;position:absolute;bottom:9px;right:9px;color:white;background:#28242170}
+.cir-reading{margin-top:18px}
+.cir-reading h3{display:flex;align-items:center;gap:15px}
+.cir-links{display:flex;flex-wrap:wrap;gap:0 26px;border-top:1px solid var(--hair);margin-top:16px;padding-top:6px}
+.cir-links .link{min-height:44px;font-size:14px;gap:7px}
+.cir-links .link svg{width:17px;height:17px}
+@media(hover:hover){
+ .cir-types button:hover,.cir-stops button:hover{color:var(--route);border-color:var(--route)}
+ .cir-pins button:hover{background:var(--regular);color:#fff}
+ .cir-play:hover{opacity:.82}
+ .cir-controls button:not(:disabled,.cir-play):hover{color:var(--route)}
+}
+@media(max-width:930px) and (min-width:761px){
+ .cir-layout{grid-template-columns:minmax(0,1fr) 250px}
+ .cir-stops{gap:9px}
+ .cir-stops button{flex-direction:column;gap:4px;align-items:start;padding-top:9px;font-size:13px}
+ .cir-controls{gap:4px}
+ .cir-pins button{width:25px;height:25px;font-size:13px}
+}
+@media(max-width:760px){
+ .planWrap .line .switch{flex-wrap:nowrap}
+ .planWrap .line .switch button{padding-inline:10px}
+ .circulation{margin-top:12px}
+ .cir-layout{display:flex;flex-direction:column;gap:18px;margin-top:14px}
+ .cir-types{justify-content:space-between;gap:8px}
+ .cir-types button{min-height:41px;font-size:14px;letter-spacing:0}
+ .cir-pins button{width:24px;height:24px;font-size:12px}
+ .cir-walker{width:11px;height:11px}
+ .cir-viewport{max-width:none}
+ .cir-controls{margin:4px 0;gap:3px}
+ .cir-controls .cir-play{min-width:71px;height:36px}
+ .cir-controls .cir-zoom{min-width:80px;gap:4px}
+ .cir-controls button{min-width:36px;font-size:13px}
+ .cir-stops{gap:9px}
+ .cir-stops button{flex-direction:column;align-items:start;gap:3px;min-height:46px;padding-top:7px;font-size:13px;line-height:1.4}
+ .cir-stops small{font-size:11px}
+ .cir-aside{gap:13px;flex-direction:column-reverse}
+ .cir-spot{display:grid;grid-template-columns:33% 1fr;align-items:start;gap:0 15px}
+ .cir-overview{border-top:1px solid var(--hair);padding-top:16px}
+ .cir-aside h3{font-size:18px}
+ .cir-reading{margin:0}
+ .cir-reading h3{gap:9px;flex-direction:row-reverse;justify-content:flex-end}
+ .cir-reading h3 small{font-size:10px}
+ .cir-aside p{font-size:14px;line-height:1.72;margin-top:6px}
+ .cir-links{margin:6px 0 0;padding:0;grid-column:1/-1;border:0}
+ .cir-picture{aspect-ratio:1.1}
+ .cir-picture svg{width:25px;height:25px;bottom:5px;right:5px}
+}
+@media(max-width:490px){
+ .cir-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+ .cir-types button[aria-pressed=true]{color:var(--route);border-color:var(--route)}
+}
+@media(max-width:380px){
+ .planWrap .line .switch button{padding-inline:4px;font-size:13px;letter-spacing:0}
+ .cir-stops{gap:4px}
+ .cir-stops button{font-size:12px}
+ .cir-pins button{width:21px;height:21px;font-size:11px}
+ .cir-pins button:before{inset:-4px}
+ .cir-controls button{min-width:31px}
+ .cir-controls .cir-zoom{min-width:73px}
+ .cir-spot{gap:0 10px}
+ .cir-reading h3{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cir-canvas{transition:top .4s ease,left .4s ease,width .4s ease}
+ .cir-picture img{transition:transform .5s ease}
+ .cir-picture:hover img{transform:scale(1.035)}
+}

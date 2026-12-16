@@ -1,0 +1,108 @@
+/* The two lines come directly from the approved cover, including the fine descriptor. */
+header .logo .wordmark{height:auto;width:clamp(134px,10.45vw,197px)}
+.home .logo .wordmark{width:clamp(166px,14.6vw,245px)}
+.home .wordmark,.tour header:not(:has(.open)) .wordmark{filter:drop-shadow(0 1px 3px #20160e54)}
+.home .hero h1{font-family:var(--face);font-weight:300;font-synthesis:none;letter-spacing:.14em}
+.home .showcase{cursor:grab}
+.home .showcase:active{cursor:grabbing}
+.cover-index>div button{min-height:clamp(44px,6.55dvh,78px)}
+@media(min-width:1041px){
+ header{gap:clamp(15px,1.65vw,44px)}
+ header nav{gap:clamp(16px,1.6vw,50px)}
+ header nav a{font-size:clamp(14px,1.04vw,17.5px);letter-spacing:.042em}
+}
+@media(min-width:1041px) and (max-width:1320px){
+ header{gap:1.25vw;padding-inline:3.1vw}
+ header nav{gap:clamp(13px,1.38vw,19px)}
+ header nav a{font-size:clamp(14px,1.2vw,15px);letter-spacing:.01em}
+ header .tools{gap:5px}
+ header .logo .wordmark{width:clamp(121px,11.9vw,150px)}
+ header .book span{display:none}
+}
+@media(max-width:720px){
+ header .logo .wordmark{width:126px}
+ .home .logo .wordmark{width:147px}
+ .home .hero h1{letter-spacing:.11em}
+ .cover-index>div button{min-height:clamp(44px,6.7dvh,60px)}
+}
+@media(max-width:355px){header .logo .wordmark{width:112px}}
+#light .extra{display:flex;align-items:center;gap:24px}
+#light .extra button{white-space:nowrap}
+#light .extra button:hover{opacity:.78}
+@media(max-width:880px){
+ #light .viewer-foot .extra{gap:14px}
+ #light .viewer-foot{gap:clamp(4px,1.5vw,12px)}
+}
+@media(max-width:530px){
+ #light .viewer-foot .extra{gap:12px;font-size:13px}
+ #light .viewer-foot .extra svg{display:none}
+ #light .viewer-foot{gap:3px}
+ #light .viewer-foot>span{min-width:52px;font-size:13px}
+ #light .viewer-foot .circle{width:39px}
+}
+@media(max-width:341px){
+ #light .viewer-foot .extra{gap:8px}
+ #light .viewer-foot .circle{width:35px}
+ #light .viewer-foot>span{min-width:43px;font-size:11px}
+}
+/* Each catalog entry uses a measured viewport into a transparent product sheet. */
+.furniture .item figure,.furniture .pieceVisual{background:#f0eee9}
+.productFrame{display:grid;place-items:center;aspect-ratio:4/3;width:100%;overflow:hidden;isolation:isolate}
+.productFigure{display:block;position:relative;overflow:hidden;transition:transform .55s}
+.productFigure>img,.item figure .productFigure>img,.pieceVisual .productFigure>img{
+ position:absolute;display:block;max-width:none;aspect-ratio:auto;object-fit:fill;background:none;transform:none;transition:none
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .item:hover .productFigure{transform:scale(1.055)}
+}
+.furniture .pieceDialog{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.furniture .pieceVisual{padding:clamp(10px,1.8vw,32px);min-width:0}
+.productStudio{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;width:100%;gap:12px}
+.productStill,.productContext{width:100%}
+.productContext .inSitu{width:100%}
+.productSwitch.switch{width:max-content;max-width:100%;justify-content:center;border:1px solid var(--hair);margin-bottom:12px}
+.productSwitch.switch button{display:flex;align-items:center;font-size:14px;padding:0 17px}
+.productStudio [hidden]{display:none}
+@media(max-width:760px){
+ .furniture .pieceDialog{grid-template-columns:minmax(0,1fr)}
+ .furniture .pieceVisual{padding:10px 0 0}
+ .productStudio{gap:0}
+ .productStill,.productContext{width:min(100%,39dvh);aspect-ratio:4/3}
+ .productSwitch.switch{margin-bottom:9px}
+ .productSwitch.switch button{min-height:38px}
+ .pieceVisual .inSitu img{height:auto;aspect-ratio:4/3}
+}
+
+/* Global motion controls stay in place in both model views. */
+.inspector>div.line{flex-wrap:nowrap;gap:8px}
+.inspector .eyebrow{gap:10px;letter-spacing:.15em}
+.inspector .eyebrow:before{width:24px}
+.houseControls{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;border-top:1px solid var(--hair)}
+.houseControls .houseSwitch{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:12px 7px;padding:10px 0;position:relative;letter-spacing:.045em}
+.houseSwitch+.houseSwitch:before{content:"";position:absolute;left:0;top:14%;bottom:14%;border-left:1px solid var(--hair)}
+.houseSwitch i{grid-column:1/-1;margin:0;width:33px;height:19px}
+.houseSwitch i:after{width:13px;height:13px}
+.houseSwitch[aria-pressed=true] i{background:var(--ink)}
+.houseSwitch[aria-pressed=true] i:after{left:17px}
+.houseSwitch[data-do="house:lights"][aria-pressed=true] i{background:#a26c39}
+.houseSwitch[data-do="house:lights"][aria-pressed=true] svg{color:#a26c39}
+.inspector .layerSwitch{padding:4px 0;gap:12px}
+.layerSwitch button{min-height:42px;font-size:14px;gap:8px}
+.layerSwitch svg{width:17px;height:17px}
+.layerSwitch [aria-pressed=false]{color:var(--shade)}
+@media(hover:hover){.houseSwitch:hover,.layerSwitch button:hover{color:var(--wood);background:#8774560b}}
+.inspector .lightNote{margin:15px 0 0;font-size:13px;line-height:1.7;color:var(--shade);grid-column:1/-1}
+.inspector #contextControls:empty,.inspector:has(.shotlist) .lightNote{display:none}
+.inspector:has(.shotlist) .mgroups{display:grid;grid-template-columns:1fr}
+.inspector:has(.shotlist) .mgroups>:is(.modelRange,.layerSwitch){display:none}
+.inspector:has(.shotlist) #contextControls{margin-top:4px;min-height:0}
+@media(max-width:760px),(max-height:680px){
+ .houseControls{padding:5px 0}
+ .houseControls .houseSwitch{gap:8px 6px;padding:7px 0;font-size:14px}
+ .inspector .layerSwitch{padding:0}
+ .inspector .lightNote{margin-top:6px}
+ .stageModes button{padding-inline:15px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .inspector:has(.shotlist) .houseControls{border-top:0;border-bottom:1px solid var(--hair)}
+}

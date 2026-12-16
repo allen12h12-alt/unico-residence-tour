@@ -38,16 +38,65 @@ function shotsInteraction(el,callback){
   b.onmouseleave=b.onblur=()=>$('.cameraPin[data-ai="'+b.dataset.ai+'"]')?.classList.remove('hovered')
  })
 }
+// Keep the true plan coordinates for the approach animation. A shared marker
+// opens a chooser when the drawing cannot fit distinct touch targets.
+function groupPlanPins(floor){
+ const pins=$$('.cameraPin',floor);
+ const resize=new ResizeObserver(()=>{
+  const groups=[];
+  for(const b of pins){
+   const a=angles[b.dataset.ai];
+   b.classList.remove('grouped','merged');
+   b.removeAttribute('aria-haspopup');
+   b.setAttribute('aria-label',a.title);
+   b.dataset.tip=a.title;
+   b.dataset.do='shot:'+b.dataset.ai;
+   const x=floor.clientWidth*(a.x-505)/1035,y=floor.clientHeight*(a.y-210)/645;
+   const match=groups.find(g=>Math.hypot(g.x-x,g.y-y)<33);
+   if(match){match.pins.push(b);b.classList.add('merged')}
+   else groups.push({x,y,pins:[b]})
+  }
+  for(const group of groups){
+   if(group.pins.length===1)continue;
+   const b=group.pins[0],ids=group.pins.map(p=>p.dataset.ai);
+   b.classList.add('grouped');
+   b.dataset.do='pickShot:'+ids.join(',');
+   b.dataset.tip=ids.length+' 个相邻机位';
+   b.setAttribute('aria-label','选择机位 · '+ids.map(i=>angles[i].title).join('、'));
+   b.setAttribute('aria-haspopup','dialog');
+   b.dataset.count=ids.length;
+  }
+ });
+ resize.observe(floor);
+ disposer=()=>resize.disconnect()
+}
+function pickShot(ids){
+ popup('<div class="features"><h2>选择机位</h2>'+ids.split(',').map(i=>{
+  const a=angles[i];
+  return '<button data-do="chooseShot:'+i+'"><img src="'+resource(photoSmall(a.key))+'" alt=""><span>'+a.title+'</span>'+icon('diagonal')+'</button>'
+ }).join('')+'</div>')
+}
+function chooseShot(i){
+ sheet.close();
+ enterShot(i,document.activeElement)
+}
 function floorPage(){
+ disposer();disposer=()=>{};
+ const heading=wrap('Spatial planning','平面布局',choices(['效果图机位','全景点位','动线分析'],planMode,'plan'));
+ if(planMode===2){
+  main.innerHTML='<div class="wrap planWrap">'+heading+'<section class="circulation" aria-label="动线分析"></section></div>';
+  disposer=mountCirculation($('.circulation',main));
+  return
+ }
  const cameras=planMode===0;
  const drawing=cameras?'<div class="floor"><img src="'+resource('doc/plan.webp')+'" alt="家具布置平面">'+cameraSet().map(a=>shotButton(a,false)).join('')+'</div>':mapFloor();
  const side=cameras?'<div class="shotbar">'+shotSelect()+'</div>'+shotList():
   '<button class="related" data-do="room:1"><img src="'+resource(photo(33))+'" alt="漫游客厅"></button><h3>客餐厅与两侧卧室</h3><p class="text">从玄关向内走，经过西厨中岛就到了开敞的客餐厅。沿走廊可以看到少儿房和主卧。</p>';
- main.innerHTML='<div class="wrap planWrap">'+wrap('Spatial planning','平面布局',choices(['效果图机位','全景点位'],planMode,'plan'))+
+ main.innerHTML='<div class="wrap planWrap">'+heading+
  '<div id="pl"><div class="planBody"><div><div class="board">'+drawing+'</div><div class="line subactions"><span class="muted">'+
- (cameras?'点选相机进入空间，机位与朝向按画面推定。':'点选圆点，进入对应空间的 360° 全景。')+'</span>'+textbtn('dimension','放大平面','full','link')+'</div></div><div class="side">'+side+
+ (cameras?'点相机看效果图，机位为推定位置。':'点圆点进入 360° 全景。')+'</span>'+textbtn('dimension','放大平面','full','link')+'</div></div><div class="side">'+side+
  '<div class="subactions">'+textbtn('goto:model','3D 户型','cube','link')+textbtn('deck:3','方案册','book','link')+'</div></div></div></div></div>';
- if(cameras)shotsInteraction(main,floorPage)
+ if(cameras){shotsInteraction(main,floorPage);groupPlanPins($('.board .floor'))}
 }
 // Keep original plan annotations. These landing points allow for the thickness
 // of cabinets, moving door leaves and shower enclosures at eye level.
@@ -68,16 +117,16 @@ function enterShot(n,button){
  const present=()=>show(list,list.indexOf(a));
  const three=route==='model'&&model;
  if(three)stopClock();
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){present();return}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const pin=$('.cameraPin[data-ai="'+n+'"]'),floor=$('.board .floor');
  const host=three?$('.modelStage'):$('.board');
  const layer=document.createElement('div');
  layer.className='passage';
  layer.innerHTML='<div class="entryBar"><span role="status">'+escapeText(a.title)+'</span><button type="button">跳过</button><i></i></div>';
- const label=$('.entryBar',layer);
+ const label=$('.entryBar',layer),skip=$('button',layer);
  let restore,animate,timeout,frame,revealed=false,ready=false,arrived=false;
  const image=new Image(),previousFocus=button||document.activeElement,originalScroll=window.scrollY;
- const action={finish,skip:()=>reveal(true)};
+ const action={finish,skip:skipTravel};
  passage=action;
  function finish(){
    if(passage!==action)return;
@@ -91,10 +140,23 @@ function enterShot(n,button){
    restore?.();
    if(!light.open && previousFocus?.isConnected)previousFocus.focus({preventScroll:true})
  }
- function reveal(skip=false){
-   if(passage!==action||revealed||(!skip&&!(ready&&arrived)))return;
+ function skipTravel(){
+   if(arrived&&!ready){finish();return}
+   if(!ready){
+     cancelAnimationFrame(frame);animate?.cancel();restore?.();restore=null;
+   }
+   arrived=true;reveal()
+ }
+ function reveal(){
+   if(passage!==action||revealed||!arrived)return;
+   if(!ready){
+     $('span',label).textContent='正在载入效果图…';
+     $('i',label).hidden=true;skip.textContent='取消';
+     return
+   }
    revealed=true;
    clearTimeout(timeout);
+   if(reduced){present();finish();return}
    light.classList.add('arrival');light.addEventListener('close',finish);
    present();
    label.hidden=true;
@@ -103,19 +165,21 @@ function enterShot(n,button){
  function progress(t){
    if(passage!==action)return;
    layer.style.setProperty('--progress',Math.min(t/.90,1));
-   if(t>=(three ? .936 : .74)){arrived=true;reveal()}
+   if(!arrived&&t>=(three ? .936 : .74)){arrived=true;reveal()}
+ }
+ function failed(){
+   if(passage===action&&!revealed){finish();notice('暂时无法载入此机位，请重试')}
  }
  // Start image decoding before the move; leave the room visible on a slow link.
  image.fetchPriority='high';image.src=resource(a.src);
- image.decode().then(()=>{ready=true;reveal()}).catch(()=>{
-    if(passage===action&&!revealed){finish();notice('暂时无法载入此机位，请重试')}
- });
+ image.decode().then(()=>{ready=true;reveal()},failed);
  document.body.append(layer);document.body.classList.add('enRoute');
- main.inert=true;host?.classList.add('traveling');pin?.classList.add('destination');
- const skip=$('button',layer);
+ main.inert=true;
  skip.onclick=action.skip;
  skip.focus({preventScroll:true});
- timeout=setTimeout(action.skip,4800);
+ timeout=setTimeout(()=>ready?skipTravel():failed(),20000);
+ if(reduced){skipTravel();return}
+ host?.classList.add('traveling');pin?.classList.add('destination');
  if(three){
    restore=three.enterCamera(shotPose(a),progress);
  }else if(floor&&pin){
@@ -136,5 +200,4 @@ function enterShot(n,button){
    frame=requestAnimationFrame(tick)
  }else action.skip()
 }
-const angleEvents={shot:enterShot};
-
+const angleEvents={shot:enterShot,pickShot,chooseShot};

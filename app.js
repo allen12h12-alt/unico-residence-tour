@@ -3,7 +3,11 @@ const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>Array.from(r.quer
 const main=$('#main'),sheet=$('#sheet'), light=$('#light'),nav=$('nav');
 if(!window.resource)window.resource=key=>key;
 const paths={
+ arrow:'M4 12h16m-7-7 7 7-7 7',diagonal:'M5 19 19 5M6 5h13v13',
+ panorama:'M2 8Q12 14 22 8V19Q12 13 2 19Z M6 5Q12 1 18 5m-3 0h3V2',
  camera:'M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ bulb:'M9 17h6m-5 4h4M9 17v-2c0-2-3.5-3-3.5-7a6.5 6.5 0 0 1 13 0c0 4-3.5 5-3.5 7v2',
+ eyeOff:'M2 2l20 20M4 6q-2 2-3 6 5 9 15 6M8 5q10-3 15 7-1 3-3 5M9 9a4 4 0 0 0 6 6',
  daylight:'M2 18h20M6 15a6 6 0 0 1 12 0M12 2v3M3 6l2 2M21 6l-2 2M2 13h1M22 13h-1M6 21h12',
  door:'M3 21h18M5 21V3h13v18M5 3l9 3v15m-3-8h.1',
  cabinet:'M4 3h16v17H4zM12 3v17M9 11v2m6-2v2M6 20v2m12-2v2',
@@ -33,10 +37,10 @@ const btn=(act,label,id,cls='circle')=>'<button class="'+cls+'" title="'+label+'
 const textbtn=(act,label,id='',cls='btn')=>'<button class="'+cls+'" data-do="'+act+'">'+(id?icon(id):'')+label+'</button>';
 const pad=i=>String(i).padStart(2,'0'),mod=(i,n)=>(i%n+n)%n;
 const wrap=(en,cn,controls='')=>'<div class="line"><div><div class="eyebrow">'+en+'</div><h2>'+cn+'</h2></div>'+controls+'</div>';
-const choices=(labels,current,action,cls='switch')=>'<div class="'+cls+'">'+labels.map((label,i)=>'<button data-do="'+action+':'+i+'" class="'+(current===i?'selected':'')+'">'+label+'</button>').join('')+'</div>';
+const choices=(labels,current,action,cls='switch')=>'<div class="'+cls+'">'+labels.map((label,i)=>'<button data-do="'+action+':'+i+'" aria-pressed="'+(current===i)+'" class="'+(current===i?'selected':'')+'">'+label+'</button>').join('')+'</div>';
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const points=window.POINTS, order=[1,13,2,5,3,4,6,10,11,7,8,9,12];
-const sections={home:'方案总览',plan:'平面布局',gallery:'空间图集',model:'3D 户型',tour:'3D 漫游',material:'材料选型',furniture:'家具软装'};
+const sections={home:'方案总览',plan:'平面布局',model:'3D 户型',gallery:'空间图集',tour:'全景漫游',material:'材料选型',furniture:'家具软装',drawings:'施工图',cost:'施工统计及预算'};
 nav.innerHTML=Object.entries(sections).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('');
 $$('[data-icon]').forEach(t=>t.innerHTML=icon(t.dataset.icon));
 let route,hero=0,group=0,planMode=0,point=1,version=0,model=null,walk=null,timer,disposer=()=>{};
@@ -62,59 +66,108 @@ const photo=i=>typeof i==='number'?'i/'+i+'.webp':i.startsWith('r')?'data/'+i+'.
 const photoSmall=i=>typeof i==='number'?'i/t'+i+'.webp':photo(i);
 const photoPoint=(i,fallback)=>[19,20].includes(i)?5:[7,8].includes(i)?12:[1,35].includes(i)?8:typeof i==='string'&&i.startsWith('r')?10:fallback;
 function notice(text){let t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2600)}
-function go(loc){if(light.open)light.close();if(sheet.open)sheet.close();nav.classList.remove('open');if(location.hash==='#'+loc)render();else location.hash=loc}
+const compactNav=matchMedia('(max-width:1040px)');
+function menuState(open){
+ const trigger=$('.mobile-menu');
+ nav.classList.toggle('open',open);
+ $('.menuShade').hidden=!open;
+ trigger.setAttribute('aria-expanded',open);
+ trigger.innerHTML=icon(open?'close':'menu');
+ main.inert=open||!!passage;
+ if(open)$('a.active',nav)?.focus({preventScroll:true})
+}
+compactNav.addEventListener('change',()=>menuState(false));
+function go(loc){if(light.open)light.close();if(sheet.open)sheet.close();menuState(false);if(location.hash!=='#'+loc)location.hash=loc}
 function toRoom(n){point=+n;version=0;if(route==='tour'&&walk){loadRoom()}else go('tour')}
 function render(){
  cancelPassage();
  disposer();disposer=()=>{};model=null;walk=null;
  if(sheet.open)sheet.close();if(light.open)light.close();
  route=location.hash.slice(1);if(!Object.hasOwn(sections,route))route='home';
- document.body.className=route;nav.classList.remove('open');$$('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+route);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- ({home:cover,plan:floorPage,tour:tourPage,gallery:gallery,model:studio,material:catalog,furniture:catalog})[route]();
+ document.body.className=route;menuState(false);$$('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+route);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.title=(route==='home'?'素雅海派 · 室内设计方案':sections[route]+' · 素雅海派')+' | UNICO STUDIO';
+ $('meta[name="theme-color"]').content=route==='tour'?'#27231e':route==='home'?'#24201c':'#faf9f5';
+ ({home:cover,plan:floorPage,tour:tourPage,gallery:gallery,model:studio,material:catalog,furniture:catalog,drawings:drawingsPage,cost:costPage})[route]();
  window.scrollTo(0,0)
 }
-function thumb(src,name,act,active){return '<button class="thumb '+(active?'active':'')+'" data-do="'+act+'" aria-pressed="'+active+'"><img src="'+src+'" alt=""><span>'+name+'</span></button>'}
+function thumb(src,name,act,active){return '<button class="thumb '+(active?'active':'')+'" data-do="'+act+'" aria-pressed="'+active+'"><img src="'+resource(src)+'" alt=""><span>'+name+'</span></button>'}
+const roomNames=['Living room','Dining room','Primary bedroom','Children’s room','Kitchen','Bathroom'];
+// Intro frames are anchored to the subject in each render. The lightbox always fits the whole photograph.
+const focusX=[.714,.66,.45,.49,.565,.77];
 function cover(){
- main.innerHTML='<section class="hero" aria-label="素雅海派"><div class="hero-bg"></div><div class="veil"></div><div id="pins"></div>'+
- '<div class="hero-body"><div class="hero-small">Private Residence</div><h1>素雅海派</h1><div class="hero-sub">私宅室内设计方案</div><div class="actions">'+textbtn('goto:model','探索 3D 户型','cube','btn cream')+textbtn('enter','全景漫游','spin','btn glass')+textbtn('concept','设计理念','','conceptLink')+'</div></div>'+
- '<div class="hero-foot on-dark"><div class="controls">'+btn('back','上一空间','prev')+btn('forward','下一空间','next')+'<div class="count"><b>01</b><i></i><em>'+pad(slides.length)+'</em></div></div><div class="rail">'+slides.map(([id,label],i)=>thumb(photoSmall(id),label,'slide:'+i,i===hero)).join('')+'</div></div></section>';
- setSlide(hero,true);swipe($('.hero'),n=>setSlide(hero+n));window.addEventListener('resize',positionPins);disposer=()=>window.removeEventListener('resize',positionPins)
+ main.innerHTML='<section class="hero" aria-label="素雅海派" aria-roledescription="轮播图">'+
+ '<div class="showcase"><div class="hero-bg"></div><div class="veil"></div></div>'+
+ '<div class="cover-foot"><h1>素雅海派</h1>'+
+ '<div class="cover-links">'+textbtn('goto:model','3D 户型','cube','')+'<i></i>'+textbtn('enter','全景漫游','panorama','')+
+ '<i></i><button data-do="features" aria-haspopup="dialog">设计细节'+icon('diagonal')+'</button></div>'+
+ '<div class="cover-picker"><button data-do="spaces" aria-haspopup="dialog" title="切换空间">'+icon('grid')+
+ '<span class="room-name" aria-live="polite" aria-atomic="true"></span></button>'+
+ '<div class="count" aria-hidden="true"><b></b><i></i><em>'+pad(slides.length)+'</em></div></div>'+
+ '<div class="controls">'+btn('back','上一空间','arrow')+btn('forward','下一空间','arrow')+'</div></div></section>';
+ setSlide(hero,true);
+ const stage=$('.showcase');
+ let first;
+ stage.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0){first=null;return}
+  stage.setPointerCapture(e.pointerId);first=e
+ });
+ stage.addEventListener('lostpointercapture',()=>{first=null});
+ stage.addEventListener('pointerup',e=>{
+  if(!first||first.pointerId!==e.pointerId)return;
+  const x=first.clientX-e.clientX,y=first.clientY-e.clientY;first=null;
+  if(Math.abs(x)>42&&Math.abs(x)>Math.abs(y)*1.4)setSlide(hero+Math.sign(x));
+ })
 }
 function setSlide(n,initial=false){
- hero=mod(n,slides.length);
- let [id,name]=slides[hero],bg=$('.hero-bg'),im=new Image();im.alt=name+'空间效果';im.fetchPriority='high';
- im.onload=()=>{if(slides[hero][0]!==id||!bg.isConnected)return;
- const previous=$$('img',bg);bg.append(im);im.offsetHeight;im.classList.add('on');setTimeout(()=>previous.forEach(i=>i.remove()),800)};
- im.src=photo(id);
+ const index=mod(n,slides.length);
+ if(!initial&&index===hero)return;
+ hero=index;
+ const [id,name]=slides[hero],bg=$('.hero-bg'),im=new Image(),focus=focusX[hero]*100+'% 52%';
+ im.alt=name+'空间效果';im.fetchPriority='high';im.style.objectPosition=focus;
+ const layer=document.createElement('div');
+ layer.style.backgroundImage='url("'+resource(photoSmall(id))+'")';layer.style.backgroundPosition=focus;
+ const previous=Array.from(bg.children);
+ previous.forEach(el=>el.setAttribute('aria-hidden','true'));
+ bg.append(layer);
+ if(!initial)layer.getBoundingClientRect();
+ layer.className='on';
+ setTimeout(()=>previous.forEach(el=>el.remove()),650);
+ im.onload=()=>{if(layer!==bg.lastElementChild||!layer.isConnected)return;layer.append(im)};
+ im.onerror=()=>{if(layer===bg.lastElementChild&&layer.isConnected)notice('高清图加载失败，已显示预览图')};
+ im.src=resource(photo(id));
+ $('.room-name').textContent=name;
+ $('.cover-picker button').setAttribute('aria-label',name+'，切换空间');
  $('.count b').textContent=pad(hero+1);$('.count i').style.setProperty('--progress',(hero+1)/slides.length*100+'%');
- $$('.hero .thumb').forEach((b,i)=>{b.classList.toggle('active',hero===i);b.setAttribute('aria-pressed',hero===i)});
- if(!initial)scrollThumb($('.hero .thumb.active'));positionPins()
 }
-function positionPins(){
- if(route!=='home')return;let heroEl=$('.hero'),w=heroEl.offsetWidth,h=heroEl.offsetHeight,scale=Math.max(w/16,h/9);
- let pts=slides[hero][3],s='';
- for(let [i,[x,y,label]] of pts.entries()){
-  let left=(w-16*scale)*.5+x*.16*scale,top=(h-9*scale)*.52+y*.09*scale;
-  let r=$('.hero-body').getBoundingClientRect();
-  if(left<34||left>w-34||top<96||top>$('.hero-foot').getBoundingClientRect().top-35||(top>r.top-40&&left<r.right+30))continue;
-  s+='<button class="pin" aria-label="'+label+'" data-tip="'+label+'" data-do="note:'+i+'" style="left:'+left+'px;top:'+top+'px">'+icon('add')+'</button>'
- }
- $('#pins').innerHTML=s
+function spacePicker(){
+ popup('<div class="space-picker"><h2>切换空间</h2><div>'+
+ slides.map(([id,name],i)=>'<button data-do="slide:'+i+'" aria-pressed="'+(i===hero)+'"><img src="'+resource(photoSmall(id))+'" alt=""><span>'+name+'</span></button>').join('')+
+ '</div></div>')
 }
-function swipe(el,fn){
- let start;
- el.addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('.rail,button')?e.touches[0]:null},{passive:true});
- el.addEventListener('touchend',e=>{if(!start)return;let dx=start.clientX-e.changedTouches[0].clientX,dy=start.clientY-e.changedTouches[0].clientY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)fn(Math.sign(dx));start=null},{passive:true})
+function directory(){
+ const links=Object.entries(sections).slice(1).map(([id,title])=>['goto:'+id,title]);
+ links.splice(-2,0,['deck','方案册']);
+ popup('<div class="cover-index"><h2>方案目录</h2><div>'+
+ [['concept','设计理念'],...links].map(([action,label],i)=>
+ '<button data-do="'+action+'"><small>'+pad(i+1)+'</small>'+label+icon('diagonal')+'</button>').join('')+
+ '</div>'+textbtn('full',document.fullscreenElement?'退出全屏':'进入全屏',document.fullscreenElement?'shrink':'full','index-full')+'</div>')
 }
-function scrollThumb(b){if(!b)return;let p=b.parentElement;p.scrollTo({left:p.scrollLeft+b.getBoundingClientRect().left-p.getBoundingClientRect().left-(p.clientWidth-b.clientWidth)/2,behavior:'smooth'})}
-function popup(content){sheet.innerHTML=btn('close','关闭','close','circle close')+content;sheet.showModal();sheet.scrollTop=0}
+function scrollThumb(b,now=false){if(!b)return;let p=b.parentElement;p.scrollTo({left:p.scrollLeft+b.getBoundingClientRect().left-p.getBoundingClientRect().left-(p.clientWidth-b.clientWidth)/2,behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+function features(){
+ const [id,name,,notes]=slides[hero];
+ popup('<div class="features"><div class="eyebrow">'+roomNames[hero]+'</div><h2>'+name+' · 设计细节</h2>'+
+ '<div class="detail-frame"><img src="'+resource(photo(id))+'" alt="'+name+'">'+
+ notes.map(([x,y,label],i)=>'<button class="pin" data-do="note:'+i+'" aria-label="热点 · '+label+'" style="left:'+x+'%;top:'+y+'%">'+icon('add')+'</button>').join('')+'</div>'+
+ notes.map(([,,label,,img],i)=>'<button data-do="note:'+i+'"><img src="'+resource(photoSmall(img))+'" alt=""><span>'+label+'</span>'+icon('diagonal')+'</button>').join('')+'</div>')
+}
+function popup(content){sheet.innerHTML=btn('close','关闭','close','circle close')+content;sheet.setAttribute('aria-label',$('h2',sheet)?.textContent||'方案详情');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;$('.close',sheet).focus({preventScroll:true})}
 function story(pic,en,title,p,actions){
- popup('<div class="feature"><img src="'+pic+'" alt="'+title+'"><div class="story"><div class="eyebrow">'+en+'</div><h2>'+title+'</h2><div class="text">'+p.map(t=>'<p>'+t+'</p>').join('')+'</div><div class="actions">'+actions+'</div></div></div>')
+ popup('<div class="feature"><img src="'+resource(pic)+'" alt="'+title+'"><div class="story"><div class="eyebrow">'+en+'</div><h2>'+title+'</h2><div class="text">'+p.map(t=>'<p>'+t+'</p>').join('')+'</div><div class="actions">'+actions+'</div></div></div>')
 }
 function concept(){
  story('doc/mood.webp','Art Deco · UNICO STUDIO','素雅海派',['玄关的木饰面一路延伸到客厅。深色书架在浅木色之间留出一道停顿，窗边两把橄榄绿单椅，回应入户画作里的绿意。','设计取意于海派住宅里中西并置的日常。格栅和柜门用直线划分墙面，餐桌、茶几与中岛用圆弧收边。家人可以从中厨备餐，围着圆桌坐下，也可以沿窗走到客厅。'],textbtn('planLink:0','查看平面','map','btn solid')+textbtn('deck:4','意向原页','book'))
 }
 function note(n){let [,,room,list]=slides[hero],[,,title,body,img]=list[n];story(photo(img),'空间细节   /   '+slides[hero][1],title,[body],textbtn('room:'+room,'全景漫游','cube','btn solid')+textbtn('details:'+img,'放大效果图','full'))}
 function mapFloor(){
- return '<div class="floor"><img src="doc/plan.webp" alt="终稿空间平面布置图">'+points.map(p=>'<button class="dot" aria-label="漫游 · '+p.name+'" data-tip="'+p.name+'" data-p="'+p.id+'" data-do="room:'+p.id+'" style="left:'+(p.x-505)/10.35+'%;top:'+(p.y-210)/6.45+'%"></button>').join('')+'</div>'
+ return '<div class="floor"><img src="'+resource('doc/plan.webp')+'" alt="终稿空间平面布置图">'+points.map(p=>'<button class="dot" aria-label="漫游 · '+p.name+'" data-tip="'+p.name+'" data-p="'+p.id+'" data-do="room:'+p.id+'" style="left:'+(p.x-505)/10.35+'%;top:'+(p.y-210)/6.45+'%"></button>').join('')+'</div>'
 }
